@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .warning { 
+            color: #faad14;
+            text-align: center;
+            padding: 10px;
+            border-bottom: 2px solid #faad14;
+            margin-bottom: 20px;
+        }
+        .details {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .rejection-reason {
+            border-left: 3px solid #faad14;
+            padding-left: 15px;
+            margin: 15px 0;
+            background: #fff7e6;
+            padding: 15px;
+            border-radius: 0 5px 5px 0;
+        }
+        .next-steps {
+            background: #f6ffed;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #1890ff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            font-size: 0.9em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <h2 class="warning">Model Verification Update</h2>
+    
+    <p>Dear {{ requester_name }},</p>
+    
+    <p>Your model <strong>{{ model_name }}</strong> has been reviewed by our verification team.</p>
+    
+    <div class="details">
+        <h3>Review Details:</h3>
+        <ul>
+            <li>Reviewed by: {{ reviewer_name }}</li>
+            <li>Review Date: {{ review_date|date:"F j, Y" }}</li>
+        </ul>
+    </div>
+    
+    <p>Unfortunately, we cannot verify your model at this time. Here's why:</p>
+    
+    <div class="rejection-reason">
+        <h3>Reason for Rejection:</h3>
+        <p>{{ rejection_reason }}</p>
+    </div>
+    
+    <div class="next-steps">
+        <h3>Next Steps:</h3>
+        <ol>
+            <li>Review the feedback provided above</li>
+            <li>Make the necessary improvements to your model</li>
+            <li>Update your model's documentation and test results</li>
+            <li>Submit a new verification request</li>
+        </ol>
+    </div>
+    
+    <p>Common areas for improvement:</p>
+    <ul>
+        <li>Model performance metrics and accuracy</li>
+        <li>Test coverage and test case quality</li>
+        <li>Documentation completeness</li>
+        <li>Use case clarity and examples</li>
+        <li>Code quality and best practices</li>
+    </ul>
+    
+    <p>
+        <a href="{{ platform_url }}" class="button">Update Your Model</a>
+    </p>
+    
+    <div class="footer">
+        <p>This is an automated message. Please do not reply to this email.</p>
+        <p>If you need clarification or have questions about the review, please contact our support team.</p>
+    </div>
+</body>
+</html>
