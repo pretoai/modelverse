@@ -1,0 +1,134 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="max-w-2xl mx-auto bg-white shadow-md rounded-lg p-8">
+    <h2 class="text-2xl font-bold mb-6 text-center">Edit Profile</h2>
+
+    <form 
+      nz-form 
+      [formGroup]="profileForm" 
+      (ngSubmit)="updateProfile()"
+    >
+      <!-- Avatar Upload -->
+      <div class="mb-6 text-center">
+        <nz-upload
+          nzName="avatar"
+          nzListType="picture-card"
+          [nzShowUploadList]="false"
+          [nzBeforeUpload]="beforeUpload"
+        >
+          <div class="flex flex-col items-center">
+            <img 
+              *ngIf="avatarFile" 
+              [src]="avatarFile | nzFileToDataUrl" 
+              class="w-32 h-32 rounded-full object-cover"
+            />
+            <div *ngIf="!avatarFile" class="flex flex-col items-center">
+              <i nz-icon nzType="plus" class="text-4xl text-gray-400"></i>
+              <div class="mt-2 text-gray-500">Upload Avatar</div>
+            </div>
+          </div>
+        </nz-upload>
+      </div>
+
+      <!-- Basic Information -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <nz-form-item>
+          <nz-form-label>Username</nz-form-label>
+          <nz-form-control 
+            nzErrorTip="Username must be 3-50 characters long"
+          >
+            <input 
+              nz-input 
+              formControlName="username" 
+              placeholder="Choose a username"
+            />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label>Email</nz-form-label>
+          <nz-form-control 
+            nzErrorTip="Please enter a valid email"
+          >
+            <input 
+              nz-input 
+              formControlName="email" 
+              placeholder="Enter your email"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <!-- Bio -->
+      <nz-form-item>
+        <nz-form-label>Bio</nz-form-label>
+        <nz-form-control 
+          nzErrorTip="Bio must be less than 500 characters"
+        >
+          <textarea 
+            nz-input 
+            formControlName="bio" 
+            placeholder="Tell us about yourself"
+            [nzAutosize]="{ minRows: 3, maxRows: 6 }"
+          ></textarea>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- Skills -->
+      <nz-form-item>
+        <nz-form-label>Skills</nz-form-label>
+        <nz-form-control>
+          <nz-select 
+            nzMode="multiple" 
+            formControlName="skills" 
+            nzPlaceHolder="Select your skills"
+          >
+            <nz-option 
+              *ngFor="let skill of skillCategories" 
+              [nzValue]="skill"
+              [nzLabel]="skill"
+            ></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- Additional Information -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <nz-form-item>
+          <nz-form-label>Location</nz-form-label>
+          <nz-form-control>
+            <input 
+              nz-input 
+              formControlName="location" 
+              placeholder="Your location"
+            />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label>Website</nz-form-label>
+          <nz-form-control 
+            nzErrorTip="Please enter a valid URL"
+          >
+            <input 
+              nz-input 
+              formControlName="website" 
+              placeholder="Your personal website"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="text-center mt-6">
+        <button 
+          nz-button 
+          nzType="primary" 
+          type="submit"
+          class="w-full"
+        >
+          Update Profile
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

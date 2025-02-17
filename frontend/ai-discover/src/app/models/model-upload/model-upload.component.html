@@ -1,0 +1,164 @@
+<div class="max-w-4xl mx-auto bg-white dark:bg-gray-800 rounded-xlarge shadow-card p-8">
+  <h2 class="text-2xl font-display font-bold mb-6 text-gray-900 dark:text-gray-100">Upload Model Version</h2>
+  
+  <form [formGroup]="uploadForm" class="space-y-6">
+    <!-- Version Information -->
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 font-sans">
+          Version Number
+        </label>
+        <nz-form-control nzErrorTip="Please enter a valid version number (e.g., 1.0.0)">
+          <input 
+            nz-input 
+            formControlName="version_number"
+            placeholder="1.0.0"
+            class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-large focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-gray-100"
+          />
+        </nz-form-control>
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 font-sans">
+          Changelog
+        </label>
+        <nz-form-control nzErrorTip="Changelog is required (min. 10 characters)">
+          <textarea 
+            nz-input 
+            formControlName="changelog"
+            [nzAutosize]="{ minRows: 3, maxRows: 5 }"
+            placeholder="What's new in this version?"
+            class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-large focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-gray-100"
+          ></textarea>
+        </nz-form-control>
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 font-sans">
+          Release Notes
+        </label>
+        <textarea 
+          nz-input 
+          formControlName="release_notes"
+          [nzAutosize]="{ minRows: 3, maxRows: 5 }"
+          placeholder="Detailed release notes (optional)"
+          class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-large focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-gray-100"
+        ></textarea>
+      </div>
+
+      <div class="flex items-center space-x-2">
+        <nz-switch formControlName="is_active" class="mr-2"></nz-switch>
+        <span class="text-sm text-gray-600 dark:text-gray-400 font-sans">
+          Set as active version
+        </span>
+      </div>
+    </div>
+
+    <!-- File Upload -->
+    <div class="space-y-4">
+      <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 font-sans">
+        Model File
+      </label>
+      <nz-upload
+        [(nzFileList)]="fileList"
+        [nzAccept]="'.h5,.pt,.pb,.onnx,.pkl,.bin'"
+        [nzMultiple]="false"
+        class="w-full"
+      >
+        <div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-large p-8 text-center hover:border-primary-500 transition-colors cursor-pointer bg-gray-50 dark:bg-gray-700">
+          <div class="flex flex-col items-center">
+            <i nz-icon nzType="upload" class="text-4xl mb-3 text-primary-500"></i>
+            <p class="text-base text-gray-600 dark:text-gray-300 mb-2 font-sans">
+              Click or drag model file to this area
+            </p>
+            <p class="text-xs text-gray-500 dark:text-gray-400 font-sans">
+              Supported formats: .h5, .pt, .pb, .onnx, .pkl, .bin
+            </p>
+          </div>
+        </div>
+      </nz-upload>
+    </div>
+
+    <!-- Model Preview -->
+    <div *ngIf="modelPreview" class="bg-gray-50 dark:bg-gray-700 rounded-large p-6 border border-gray-200 dark:border-gray-600">
+      <h4 class="text-lg font-display font-semibold text-gray-900 dark:text-gray-100 mb-4">
+        Model Preview
+      </h4>
+      <div class="grid grid-cols-2 gap-6">
+        <div class="space-y-3">
+          <p class="text-sm text-gray-600 dark:text-gray-300 font-sans">
+            <span class="font-medium">Framework:</span> 
+            {{ modelPreview.metadata.framework }}
+          </p>
+          <p class="text-sm text-gray-600 dark:text-gray-300 font-sans" 
+             *ngIf="modelPreview.metadata.layers">
+            <span class="font-medium">Layers:</span> 
+            {{ modelPreview.metadata.layers }}
+          </p>
+          <p class="text-sm text-gray-600 dark:text-gray-300 font-sans" 
+             *ngIf="modelPreview.metadata.parameters">
+            <span class="font-medium">Parameters:</span> 
+            {{ modelPreview.metadata.parameters | number }}
+          </p>
+        </div>
+        <div class="space-y-3">
+          <p class="text-sm text-gray-600 dark:text-gray-300 font-sans" 
+             *ngIf="modelPreview.metadata.inputShape">
+            <span class="font-medium">Input Shape:</span> 
+            {{ modelPreview.metadata.inputShape.join(' × ') }}
+          </p>
+          <p class="text-sm text-gray-600 dark:text-gray-300 font-sans" 
+             *ngIf="modelPreview.metadata.outputShape">
+            <span class="font-medium">Output Shape:</span> 
+            {{ modelPreview.metadata.outputShape.join(' × ') }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error Display -->
+    <nz-alert
+      *ngIf="error"
+      [nzType]="'error'"
+      [nzMessage]="error"
+      [nzShowIcon]="true"
+      class="mb-4"
+    ></nz-alert>
+
+    <!-- Upload Progress -->
+    <div *ngIf="uploading" class="space-y-3">
+      <nz-progress
+        [nzPercent]="uploadProgress"
+        [nzStatus]="uploadProgress === 100 ? 'success' : 'active'"
+        [nzStrokeColor]="{ '0%': '#3498db', '100%': '#2ecc71' }"
+      ></nz-progress>
+      <div class="flex justify-between text-sm text-gray-500 dark:text-gray-400 font-sans">
+        <span>{{ uploadProgress }}% Complete</span>
+        <span *ngIf="fileList[0]">{{ (fileList[0].size! / (1024 * 1024)).toFixed(2) }} MB</span>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex justify-end space-x-4 pt-4">
+      <button 
+        nz-button 
+        nzType="default" 
+        (click)="uploadForm.reset()"
+        [disabled]="uploading"
+        class="px-6 py-2 rounded-large border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 font-sans"
+      >
+        Reset
+      </button>
+      <button 
+        nz-button 
+        nzType="primary" 
+        (click)="handleUpload()"
+        [nzLoading]="uploading"
+        [disabled]="!uploadForm.valid || !fileList.length"
+        class="px-6 py-2 bg-primary-500 text-white rounded-large hover:bg-primary-600 focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 font-sans"
+      >
+        Upload Version
+      </button>
+    </div>
+  </form>
+</div>

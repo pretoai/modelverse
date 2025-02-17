@@ -1,0 +1,164 @@
+<div class="min-h-screen bg-gray-50">
+  <!-- Search Section -->
+  <app-search-bar></app-search-bar>
+
+  <!-- Main Content -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex flex-col lg:flex-row gap-6">
+      <!-- Sidebar -->
+      <div class="lg:w-64 flex-shrink-0">
+        <div class="bg-white rounded-lg shadow-sm p-4 sticky top-4">
+          <!-- Sort Options -->
+          <div class="mb-6">
+            <h3 class="text-sm font-medium text-gray-500 mb-3">Sort By</h3>
+            <nz-radio-group [(ngModel)]="sortBy" class="flex flex-col gap-2">
+              <label nz-radio [nzValue]="'trending'" class="flex items-center">
+                <span nz-icon nzType="fire" class="mr-2 text-orange-500"></span>
+                Trending
+              </label>
+              <label nz-radio [nzValue]="'latest'" class="flex items-center">
+                <span nz-icon nzType="clock-circle" class="mr-2 text-blue-500"></span>
+                Latest
+              </label>
+              <label nz-radio [nzValue]="'benchmarks'" class="flex items-center">
+                <span nz-icon nzType="dashboard" class="mr-2 text-green-500"></span>
+                Best Performance
+              </label>
+            </nz-radio-group>
+          </div>
+
+          <!-- Framework Filter -->
+          <div class="mb-6">
+            <h3 class="text-sm font-medium text-gray-500 mb-3">Framework</h3>
+            <nz-select
+              [(ngModel)]="selectedFrameworks"
+              [nzMode]="'multiple'"
+              [nzMaxTagCount]="2"
+              class="w-full"
+              nzPlaceHolder="Select frameworks"
+              (ngModelChange)="loadModels()"
+            >
+              <nz-option *ngFor="let fw of frameworks" [nzLabel]="fw.label" [nzValue]="fw.value">
+                <span class="flex items-center">
+                  <img [src]="fw.icon" class="w-4 h-4 mr-2" [alt]="fw.label">
+                  {{ fw.label }}
+                </span>
+              </nz-option>
+            </nz-select>
+          </div>
+
+          <!-- Rating Filter -->
+          <div class="mb-6">
+            <h3 class="text-sm font-medium text-gray-500 mb-3">Rating</h3>
+            <div class="px-2">
+              <nz-slider 
+              [ngModel]="[minRating || 0, maxRating || 5]"
+              (ngModelChange)="onRatingChange($event)"
+              [nzRange]="true"
+              [nzMin]="0"
+              [nzMax]="5"
+              [nzStep]="0.5"
+            ></nz-slider>
+            </div>
+          </div>
+
+          <!-- License Filter -->
+          <div class="mb-6">
+            <h3 class="text-sm font-medium text-gray-500 mb-3">License</h3>
+            <nz-tree
+              #nzTreeComponent
+              [nzData]="licenseNodes"
+              nzCheckable
+              [nzCheckedKeys]="checkedLicenses"
+              (nzClick)="nzEvent($event)"
+              class="custom-tree"
+            ></nz-tree>
+          </div>
+
+          <!-- Tags Filter -->
+          <div class="mb-6">
+            <h3 class="text-sm font-medium text-gray-500 mb-3">Popular Tags</h3>
+            <div class="flex flex-wrap gap-2">
+              <nz-tag
+                *ngFor="let tag of popularTags"
+                [nzColor]="isTagSelected(tag) ? 'blue' : ''"
+                class="cursor-pointer hover:opacity-80 transition-opacity"
+                (click)="toggleTag(tag)"
+              >
+                {{ tag }}
+              </nz-tag>
+            </div>
+          </div>
+
+          <!-- Reset Filters -->
+          <button
+            nz-button
+            nzType="default"
+            class="w-full mt-4"
+            [disabled]="!hasActiveFilters"
+            (click)="resetFilters()"
+          >
+            <span nz-icon nzType="clear"></span>
+            Reset Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Model List -->
+      <div class="flex-grow">
+        <!-- List Header -->
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center space-x-2">
+            <h2 class="text-xl font-semibold text-gray-900">
+              {{ total }} Models Found
+            </h2>
+            <nz-tag *ngIf="hasActiveFilters" class="ml-2 cursor-pointer" (click)="resetFilters()">
+              Clear All Filters
+            </nz-tag>
+          </div>
+          
+          <!-- View Toggle -->
+          <div class="flex items-center space-x-4">
+            <nz-select
+              [(ngModel)]="pageSize"
+              class="w-24"
+              (ngModelChange)="onPageSizeChange($event)"
+            >
+              <nz-option [nzValue]="12" nzLabel="12 / page"></nz-option>
+              <nz-option [nzValue]="24" nzLabel="24 / page"></nz-option>
+              <nz-option [nzValue]="48" nzLabel="48 / page"></nz-option>
+            </nz-select>
+
+            <nz-button-group>
+              <button 
+                nz-button 
+                [nzType]="viewMode === 'grid' ? 'primary' : 'default'"
+                (click)="viewMode = 'grid'"
+              >
+                <span nz-icon nzType="appstore"></span>
+              </button>
+              <button 
+                nz-button 
+                [nzType]="viewMode === 'list' ? 'primary' : 'default'"
+                (click)="viewMode = 'list'"
+              >
+                <span nz-icon nzType="unordered-list"></span>
+              </button>
+            </nz-button-group>
+          </div>
+        </div>
+
+        <!-- Model Grid/List -->
+        <app-model-list
+          [models]="models"
+          [loading]="loading"
+          [viewMode]="viewMode"
+          [total]="total"
+          [(pageIndex)]="currentPage"
+          [(pageSize)]="pageSize"
+          (pageChange)="onPageChange($event)"
+        ></app-model-list>
+      </div>
+    </div>
+  </div>
+</div>

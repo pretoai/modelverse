@@ -1,0 +1,79 @@
+<div class="flex flex-col space-y-8">
+  <!-- Hero Section -->
+  <app-hero></app-hero>
+
+  <!-- Search Section -->
+  <div class="bg-white rounded-lg shadow-sm p-6">
+    <h2 class="text-2xl font-bold mb-4">Find AI Models</h2>
+    <app-search-bar></app-search-bar>
+  </div>
+
+  <!-- Trending Models Section -->
+  <div class="bg-white rounded-lg shadow-sm p-6">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-2xl font-bold">Trending Models</h2>
+      <a routerLink="/models/discovery" class="text-blue-600 hover:text-blue-700">
+        View All
+        <i nz-icon nzType="arrow-right" nzTheme="outline"></i>
+      </a>
+    </div>
+    <app-trending-models></app-trending-models>
+  </div>
+
+  <!-- Dashboard Stats Section -->
+  <section class="py-8">
+    <div class="container mx-auto px-4 py-6">
+      <!-- Dashboard Stats Content -->
+      <div *ngIf="!loading && !error">
+        <h2 class="text-2xl font-bold mb-4">Dashboard Stats</h2>
+        <div class="grid grid-cols-3 gap-4">
+          <div class="bg-white shadow-sm p-4 rounded">
+            <h3 class="text-lg font-bold mb-2">Total Models</h3>
+            <p class="text-2xl">{{ dashboardStats.total_models }}</p>
+          </div>
+          <div class="bg-white shadow-sm p-4 rounded">
+            <h3 class="text-lg font-bold mb-2">User Models</h3>
+            <p class="text-2xl">{{ dashboardStats.user_models }}</p>
+          </div>
+          <div class="bg-white shadow-sm p-4 rounded">
+            <h3 class="text-lg font-bold mb-2">Community Models</h3>
+            <p class="text-2xl">{{ dashboardStats.community_models }}</p>
+          </div>
+        </div>
+      </div>
+      <!-- Loading Indicator -->
+      <div *ngIf="loading" class="text-center py-6">
+        <i class="fas fa-spinner fa-spin fa-2x"></i>
+      </div>
+      <!-- Error Message -->
+      <div *ngIf="error" class="text-center py-6 text-red-500">
+        {{ error }}
+      </div>
+    </div>
+  </section>
+
+  <!-- Recent Activities Section -->
+  <section class="py-8">
+    <div class="container mx-auto px-4 py-6">
+      <h2 class="text-2xl font-bold mb-4">Recent Activities</h2>
+      <ul>
+        <li *ngFor="let activity of recentActivities" class="py-2">
+          <span class="text-lg font-bold">{{ activity.title }}</span>
+          <span class="text-gray-500">{{ activity.timestamp | date }}</span>
+          <span class="text-gray-500">by {{ activity.user?.username }}</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- Error Handling -->
+<nz-modal 
+  *ngIf="error" 
+  [nzVisible]="!!error"
+  nzTitle="Dashboard Error"
+  (nzOnCancel)="error = null"
+  (nzOnOk)="refreshDashboard()"
+>
+  <p *ngIf="error" class="text-red-500">{{ error }}</p>
+</nz-modal>

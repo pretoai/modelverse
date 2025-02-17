@@ -1,0 +1,140 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="max-w-4xl mx-auto">
+    <!-- Security Settings -->
+    <div class="bg-white shadow-md rounded-lg p-8 mb-8">
+      <h2 class="text-2xl font-bold mb-6">Security Settings</h2>
+      
+      <form 
+        nz-form 
+        [formGroup]="securityForm" 
+        (ngSubmit)="changePassword()"
+      >
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <nz-form-item>
+            <nz-form-label>Current Password</nz-form-label>
+            <nz-form-control 
+              nzErrorTip="Current password is required"
+            >
+              <input 
+                nz-input 
+                type="password" 
+                formControlName="currentPassword" 
+                placeholder="Enter current password"
+              />
+            </nz-form-control>
+          </nz-form-item>
+
+          <nz-form-item>
+            <nz-form-label>New Password</nz-form-label>
+            <nz-form-control 
+              nzErrorTip="Password must be at least 8 characters with letters, numbers, and special characters"
+            >
+              <input 
+                nz-input 
+                type="password" 
+                formControlName="newPassword" 
+                placeholder="Enter new password"
+              />
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+
+        <nz-form-item>
+          <nz-form-label>Confirm New Password</nz-form-label>
+          <nz-form-control 
+            nzErrorTip="Passwords must match"
+          >
+            <input 
+              nz-input 
+              type="password" 
+              formControlName="confirmPassword" 
+              placeholder="Confirm new password"
+            />
+          </nz-form-control>
+        </nz-form-item>
+
+        <div class="text-center mt-6">
+          <button 
+            nz-button 
+            nzType="primary" 
+            type="submit"
+            [disabled]="securityForm.invalid"
+          >
+            Change Password
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Notification Preferences -->
+    <div class="bg-white shadow-md rounded-lg p-8 mb-8">
+      <h2 class="text-2xl font-bold mb-6">Notification Preferences</h2>
+      
+      <div class="space-y-4">
+        <div 
+          *ngFor="let pref of notificationPreferences" 
+          class="flex items-center justify-between p-4 border rounded-lg"
+        >
+          <div>
+            <h4 class="font-medium">{{ pref.label }}</h4>
+            <p class="text-sm text-gray-500">{{ pref.description }}</p>
+          </div>
+          <nz-switch 
+            [(ngModel)]="pref.enabled"
+            (ngModelChange)="updateNotificationPreferences(pref.key, $event)"
+          ></nz-switch>
+        </div>
+      </div>
+    </div>
+
+    <!-- Privacy Settings -->
+    <div class="bg-white shadow-md rounded-lg p-8 mb-8">
+      <h2 class="text-2xl font-bold mb-6">Privacy Settings</h2>
+      
+      <div class="space-y-6">
+        <div 
+          *ngFor="let option of privacyOptions" 
+          class="border rounded-lg p-4"
+        >
+          <h3 class="text-lg font-semibold mb-4">{{ option.label }}</h3>
+          <nz-radio-group 
+            [(ngModel)]="option.key"
+            (ngModelChange)="updatePrivacySettings(option.key, $event)"
+          >
+            <label 
+              *ngFor="let opt of option.options" 
+              nz-radio 
+              [nzValue]="opt.value"
+              class="mr-4"
+            >
+              {{ opt.label }}
+            </label>
+          </nz-radio-group>
+        </div>
+      </div>
+    </div>
+
+    <!-- Account Deletion -->
+    <div class="bg-white shadow-md rounded-lg p-8">
+      <h2 class="text-2xl font-bold mb-6 text-red-600">Danger Zone</h2>
+      
+      <div class="border-2 border-red-500 rounded-lg p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-semibold text-red-600">Delete Account</h3>
+            <p class="text-sm text-gray-600">
+              Permanently delete your account and all associated data
+            </p>
+          </div>
+          <button 
+            nz-button 
+            nzDanger 
+            (click)="deleteAccount()"
+          >
+            Delete Account
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

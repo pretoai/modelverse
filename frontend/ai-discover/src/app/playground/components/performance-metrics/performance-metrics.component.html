@@ -1,0 +1,116 @@
+<div class="bg-white dark:bg-gray-800 rounded-xlarge shadow-card p-6">
+  <h3 class="text-lg font-display font-semibold text-gray-900 dark:text-gray-100 mb-4">
+    Performance Metrics
+  </h3>
+
+  <ng-container *ngIf="metrics">
+    <div class="space-y-6">
+      <!-- Latency -->
+      <div class="space-y-2">
+        <div class="flex justify-between items-baseline">
+          <span class="text-sm text-gray-600 dark:text-gray-400">Latency</span>
+          <span class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+            {{ metrics.latencyMs | number:'1.0-0' }}ms
+          </span>
+        </div>
+        <nz-progress
+          [nzPercent]="100"
+          [nzShowInfo]="false"
+          [nzStrokeColor]="'#3498db'"
+          [nzStrokeWidth]="4"
+        ></nz-progress>
+      </div>
+
+      <!-- Token Usage -->
+      <div class="space-y-2" *ngIf="metrics.tokenUsage">
+        <div class="flex justify-between items-baseline">
+          <span class="text-sm text-gray-600 dark:text-gray-400">Tokens Used</span>
+          <span class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+            {{ formatNumber(metrics.tokenUsage.total) }}
+          </span>
+        </div>
+        <div class="grid grid-cols-2 gap-4 mt-2">
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-gray-500">Prompt</span>
+              <span class="text-gray-700 dark:text-gray-300">
+                {{ formatNumber(metrics.tokenUsage.prompt) }}
+              </span>
+            </div>
+            <nz-progress
+              [nzPercent]="(metrics.tokenUsage.prompt / metrics.tokenUsage.total) * 100"
+              [nzShowInfo]="false"
+              [nzStrokeColor]="'#9b59b6'"
+              [nzStrokeWidth]="4"
+            ></nz-progress>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-gray-500">Completion</span>
+              <span class="text-gray-700 dark:text-gray-300">
+                {{ formatNumber(metrics.tokenUsage.completion) }}
+              </span>
+            </div>
+            <nz-progress
+              [nzPercent]="(metrics.tokenUsage.completion / metrics.tokenUsage.total) * 100"
+              [nzShowInfo]="false"
+              [nzStrokeColor]="'#2ecc71'"
+              [nzStrokeWidth]="4"
+            ></nz-progress>
+          </div>
+        </div>
+      </div>
+
+      <!-- Confidence Score -->
+      <div class="space-y-2" *ngIf="metrics.confidenceScore !== undefined">
+        <div class="flex justify-between items-baseline">
+          <span class="text-sm text-gray-600 dark:text-gray-400">Confidence</span>
+          <span class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+            {{ metrics.confidenceScore | percent:'1.0-0' }}
+          </span>
+        </div>
+        <nz-progress
+          [nzPercent]="metrics.confidenceScore * 100"
+          [nzStrokeColor]="{ '0%': '#3498db', '100%': '#2ecc71' }"
+          [nzStrokeWidth]="4"
+        ></nz-progress>
+      </div>
+
+      <!-- Resource Usage -->
+      <div class="space-y-4" *ngIf="metrics.resourceUsage">
+        <div class="space-y-2">
+          <div class="flex justify-between items-baseline">
+            <span class="text-sm text-gray-600 dark:text-gray-400">CPU Usage</span>
+            <span class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+              {{ metrics.resourceUsage.cpu | number:'1.0-0' }}%
+            </span>
+          </div>
+          <nz-progress
+            [nzPercent]="metrics.resourceUsage.cpu"
+            [nzStrokeColor]="getResourceColor(metrics.resourceUsage.cpu)"
+            [nzStrokeWidth]="4"
+          ></nz-progress>
+        </div>
+        <div class="space-y-2">
+          <div class="flex justify-between items-baseline">
+            <span class="text-sm text-gray-600 dark:text-gray-400">Memory Usage</span>
+            <span class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+              {{ metrics.resourceUsage.memory | number:'1.0-0' }}%
+            </span>
+          </div>
+          <nz-progress
+            [nzPercent]="metrics.resourceUsage.memory"
+            [nzStrokeColor]="getResourceColor(metrics.resourceUsage.memory)"
+            [nzStrokeWidth]="4"
+          ></nz-progress>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Empty State -->
+  <div *ngIf="!metrics" class="text-center py-8 text-gray-500 dark:text-gray-400">
+    <i nz-icon nzType="dashboard" class="text-3xl mb-2"></i>
+    <p>Run the model to see performance metrics</p>
+  </div>
+</div>

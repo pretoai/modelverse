@@ -1,0 +1,56 @@
+<div class="playground-container">
+  <!-- Error Alert -->
+  <nz-alert
+    *ngIf="(error$ | async) as errorMessage"
+    nzType="error"
+    [nzMessage]="errorMessage"
+    class="mb-4"
+  ></nz-alert>
+
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <!-- Left Column -->
+    <div class="lg:col-span-3 space-y-6">
+      <!-- Model Selection -->
+      <div class="mb-6">
+        <app-model-selector
+          (modelSelect)="onModelSelect($event)"
+        ></app-model-selector>
+      </div>
+
+      <!-- Input Panel -->
+      <div class="mb-6">
+        <app-input-panel
+          *ngIf="(selectedModel$ | async) as selectedModel"
+          [model]="selectedModel"
+          [isLoading]="(isLoading$ | async) || false"
+          (runInference)="onRunInference($event)"
+        ></app-input-panel>
+      </div>
+
+      <!-- Output Panel -->
+      <div class="mb-6">
+        <app-output-panel
+          *ngIf="(selectedModel$ | async) as selectedModel"
+          [model]="selectedModel"
+          [result]="(inferenceResult$ | async)"
+        ></app-output-panel>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="lg:col-span-1">
+      <!-- Performance Metrics -->
+      <app-performance-metrics
+        *ngIf="(inferenceResult$ | async) as result"
+        [metrics]="result.metrics || {}"
+      ></app-performance-metrics>
+
+      <!-- History Panel -->
+      <app-history-panel
+        [model]="selectedModel$ | async"
+        (selectHistory)="onHistorySelect($event)"
+        class="mt-6"
+      ></app-history-panel>
+    </div>
+  </div>
+</div>

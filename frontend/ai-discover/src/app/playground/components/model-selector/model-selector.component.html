@@ -1,0 +1,45 @@
+<div class="model-selector-container">
+  <div class="model-selector">
+    <nz-select
+      class="w-full"
+      (ngModelChange)="onModelSelect($event)"
+      nzPlaceHolder="Select a model"
+      [nzLoading]="isLoading">
+      <nz-option
+        *ngFor="let model of models"
+        [nzValue]="model.id"
+        [nzLabel]="model.name">
+      </nz-option>
+    </nz-select>
+
+    <ng-container *ngIf="hasSelectedModel()">
+      <div class="mt-4 bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <p class="text-sm text-gray-600 dark:text-gray-300">
+              <span class="font-medium">Input Type: </span>
+              {{ getSelectedModel()?.inputType }}
+            </p>
+            <p class="text-sm text-gray-600 dark:text-gray-300">
+              <span class="font-medium">Output Type: </span>
+              {{ getSelectedModel()?.outputType }}
+            </p>
+          </div>
+          <div class="space-y-2">
+            <p class="text-sm text-gray-600 dark:text-gray-300">
+              <span class="font-medium">Version: </span>
+              {{ getSelectedModel()?.version }}
+            </p>
+            <p class="text-sm text-gray-600 dark:text-gray-300">
+              <span class="font-medium">Max Input Size: </span>
+              {{ getSelectedModel()?.maxInputSize | number }}
+            </p>
+          </div>
+        </div>
+        <p class="mt-4 text-sm text-gray-600 dark:text-gray-300">
+          {{ getSelectedModel()?.description }}
+        </p>
+      </div>
+    </ng-container>
+  </div>
+</div>

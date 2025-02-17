@@ -1,0 +1,72 @@
+<div class="bg-white dark:bg-gray-800 rounded-xlarge shadow-card p-6">
+  <div class="flex justify-between items-center mb-4">
+    <h3 class="text-lg font-display font-semibold text-gray-900 dark:text-gray-100">
+      Output
+    </h3>
+    <div class="space-x-2" *ngIf="result">
+      <button
+        nz-button
+        nzType="default"
+        nzShape="circle"
+        (click)="copyToClipboard(result.output)"
+        *ngIf="model?.outputType === 'text'"
+        class="text-gray-600 hover:text-primary-500"
+      >
+        <i nz-icon nzType="copy"></i>
+      </button>
+      <button
+        nz-button
+        nzType="default"
+        nzShape="circle"
+        (click)="downloadOutput()"
+        class="text-gray-600 hover:text-primary-500"
+      >
+        <i nz-icon nzType="download"></i>
+      </button>
+    </div>
+  </div>
+
+  <ng-container *ngIf="result">
+    <!-- Text Output -->
+    <div *ngIf="model?.outputType === 'text'" class="prose dark:prose-invert max-w-none">
+      <div class="bg-gray-50 dark:bg-gray-700 rounded-large p-4">
+        <p class="text-gray-800 dark:text-gray-200 whitespace-pre-wrap font-mono">
+          {{ result.output }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Image Output -->
+    <div *ngIf="model?.outputType === 'image'" class="rounded-large overflow-hidden">
+      <img 
+        [src]="result.output" 
+        alt="Generated image" 
+        class="w-full h-auto"
+        loading="lazy"
+      />
+    </div>
+
+    <!-- Audio Output -->
+    <div *ngIf="model?.outputType === 'audio'" class="space-y-2">
+      <audio 
+        controls 
+        [src]="result.output" 
+        class="w-full"
+        preload="metadata"
+      ></audio>
+    </div>
+
+    <!-- Structured Data Output -->
+    <div *ngIf="model?.outputType === 'structured'" class="space-y-2">
+      <pre class="bg-gray-50 dark:bg-gray-700 rounded-large p-4 overflow-x-auto">
+        <code class="text-sm text-gray-800 dark:text-gray-200 font-mono">{{ result.output | json }}</code>
+      </pre>
+    </div>
+  </ng-container>
+
+  <!-- Empty State -->
+  <div *ngIf="!result" class="text-center py-8 text-gray-500 dark:text-gray-400">
+    <i nz-icon nzType="file-text" class="text-3xl mb-2"></i>
+    <p>Output will appear here</p>
+  </div>
+</div>

@@ -1,0 +1,125 @@
+<div class="container mx-auto px-4 py-8" *ngIf="(user_profile$ | async) as user">
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+    <!-- Profile Overview -->
+    <div class="md:col-span-1 bg-white shadow-md rounded-lg p-6 text-center">
+      <div class="mb-6">
+        <img 
+          [src]="user.profile_picture || 'assets/default-avatar.png'" 
+          alt="Profile Picture" 
+          class="w-32 h-32 rounded-full mx-auto mb-4 object-cover"
+        >
+        <h2 class="text-2xl font-bold">
+          {{ user.first_name }} {{ user.last_name }}
+        </h2>
+        <p class="text-gray-600">{{'@' + user.username}}</p>
+        <p class="mt-2 text-sm text-gray-500">{{ user.bio }}</p>
+      </div>
+
+      <div class="mt-4">
+        <h3 class="text-lg font-semibold mb-2">Contact</h3>
+        <div class="space-y-2">
+          <div *ngIf="user.email" class="flex items-center justify-center">
+            <i class="fas fa-envelope mr-2"></i>
+            <span>{{ user.email }}</span>
+          </div>
+          <div *ngIf="user.github_username" class="flex items-center justify-center">
+            <i class="fab fa-github mr-2"></i>
+            <a 
+              [href]="'https://github.com/' + user.github_username" 
+              target="_blank" 
+              class="text-blue-500 hover:underline"
+            >
+              {{ user.github_username }}
+            </a>
+          </div>
+          <div *ngIf="user.linkedin_profile" class="flex items-center justify-center">
+            <i class="fab fa-linkedin mr-2"></i>
+            <a 
+              [href]="user.linkedin_profile" 
+              target="_blank" 
+              class="text-blue-500 hover:underline"
+            >
+              LinkedIn Profile
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Stats -->
+    <div class="md:col-span-1 bg-white shadow-md rounded-lg p-6">
+      <h3 class="text-lg font-semibold mb-4">Profile Stats</h3>
+      <div *ngIf="(profile_stats$ | async) as stats" class="space-y-3">
+        <div class="flex justify-between items-center">
+          <span>Total Models</span>
+          <span class="font-bold">{{ stats.total_models }}</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span>Total Downloads</span>
+          <span class="font-bold">{{ stats.total_downloads }}</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span>Community Rating</span>
+          <span class="font-bold">{{ stats.community_rating | number:'1.1-2' }}</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span>Contribution Level</span>
+          <span class="font-bold">{{ stats.contribution_level }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Models -->
+    <div class="md:col-span-1 bg-white shadow-md rounded-lg p-6">
+      <h3 class="text-lg font-semibold mb-4">Your Models</h3>
+      <nz-list 
+        [nzDataSource]="(user_models$ | async) ?? []" 
+        [nzRenderItem]="modelTemplate"
+        [nzItemLayout]="'horizontal'"
+        [nzNoResult]="noModelsTemplate"
+      >
+        <ng-template #modelTemplate let-model>
+          <nz-list-item>
+            <nz-list-item-meta
+              [nzTitle]="model.name"
+              [nzDescription]="model.description"
+            >
+            </nz-list-item-meta>
+            <div class="flex flex-col items-end">
+              <nz-tag [nzColor]="'blue'">{{ model.category }}</nz-tag>
+              <nz-rate 
+              [(ngModel)]="model.rating"
+              ></nz-rate>
+              <button 
+                nz-button 
+                nzType="link" 
+                (click)="viewModelDetails(model.id)"
+              >
+                View Details
+              </button>
+            </div>
+          </nz-list-item>
+        </ng-template>
+        <ng-template #noModelsTemplate>
+          <div class="text-center text-gray-500 py-4">
+            No models found. Start creating your first model!
+          </div>
+        </ng-template>
+      </nz-list>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="!(user_profile$ | async)" class="flex justify-center items-center h-screen">
+  <nz-result 
+    nzStatus="warning" 
+    nzTitle="Please Login" 
+    nzSubTitle="You need to be logged in to view your profile"
+  >
+    <div nz-row>
+      <a nz-button nzType="primary" routerLink="/auth/login">
+        Login
+      </a>
+    </div>
+  </nz-result>
+</div>

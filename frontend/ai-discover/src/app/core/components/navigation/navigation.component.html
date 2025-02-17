@@ -1,0 +1,88 @@
+<nz-layout class="h-screen">
+  <nz-sider 
+    nzCollapsible 
+    [(nzCollapsed)]="isCollapsed" 
+    [nzTrigger]="null"
+    class="bg-white shadow-md"
+  >
+    <div class="logo p-4 flex items-center justify-center">
+      <img 
+        src="assets/logo.svg" 
+        alt="GenAI Discovery" 
+        class="h-10 w-auto"
+      />
+    </div>
+    <ul 
+      nz-menu 
+      nzTheme="light" 
+      nzMode="inline"
+      class="h-full"
+    >
+      <li 
+        nz-menu-item 
+        *ngFor="let item of menuItems" 
+        [routerLink]="item.route"
+        routerLinkActive="bg-primary/10 text-primary"
+      >
+        <i nz-icon [nzType]="item.icon"></i>
+        <span>{{ item.title }}</span>
+      </li>
+    </ul>
+  </nz-sider>
+  
+  <nz-layout>
+    <nz-header class="bg-white shadow-sm flex items-center justify-between px-4">
+      <div class="flex items-center">
+        <i 
+          nz-icon 
+          [nzType]="isCollapsed ? 'menu-unfold' : 'menu-fold'"
+          class="text-xl cursor-pointer"
+          (click)="toggleCollapse()"
+        ></i>
+      </div>
+      
+      <div class="flex items-center space-x-4">
+          <div 
+            nz-dropdown 
+            class="flex items-center cursor-pointer hover:bg-gray-100 p-2 rounded-md"
+          >
+            <nz-avatar 
+              *ngIf="currentUser$ | async as user"
+              [nzSrc]="user.avatar || 'assets/default-avatar.png'"
+              nzSize="large"
+              class="mr-2"
+            ></nz-avatar>
+            <span class="font-medium">
+              {{ (currentUser$ | async)?.username || 'Guest' }}
+            </span>
+          </div>
+        
+        <nz-dropdown-menu #userMenu="nzDropdownMenu">
+          <ul nz-menu>
+            <li nz-menu-item routerLink="/profile">
+              <i nz-icon nzType="user"></i>
+              Profile
+            </li>
+            <li nz-menu-item routerLink="/settings">
+              <i nz-icon nzType="setting"></i>
+              Settings
+            </li>
+            <li nz-menu-divider></li>
+            <li nz-menu-item (click)="logout()">
+              <i nz-icon nzType="logout"></i>
+              Logout
+            </li>
+          </ul>
+        </nz-dropdown-menu>
+      </div>
+    </nz-header>
+    
+    <nz-content class="m-4 p-4 bg-white rounded-md shadow-sm">
+      <router-outlet></router-outlet>
+    </nz-content>
+    
+    <nz-footer class="text-center bg-gray-50">
+      GenAI Discovery Platform 2025 Created by Codeium
+    </nz-footer>
+  </nz-layout>
+</nz-layout>

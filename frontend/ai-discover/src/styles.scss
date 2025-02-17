@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.ant-btn {
+  @apply inline-flex items-center justify-center;
+}
+
+.ant-form-item {
+  @apply mb-4;
+}
+
+.ant-input {
+  @apply w-full px-3 py-2 border border-gray-300 rounded-md;
+  &:focus {
+    @apply outline-none ring-2 ring-blue-500 border-blue-500;
+  }
+}
+
+.ant-checkbox-wrapper {
+  @apply inline-flex items-center;
+}
+
+.ant-form-item-explain-error {
+  @apply text-red-500 text-sm mt-1;
+}

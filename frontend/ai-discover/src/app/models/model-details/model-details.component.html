@@ -1,0 +1,368 @@
+<div *ngIf="loading" class="flex justify-center items-center min-h-[60vh]">
+  <nz-spin nzSize="large">
+    <span class="text-gray-500 mt-4">Loading model details...</span>
+  </nz-spin>
+</div>
+
+<!-- Error State -->
+<nz-result *ngIf="error" 
+  nzStatus="error" 
+  [nzTitle]="error"
+  class="min-h-[60vh] flex items-center justify-center">
+  <div nz-result-extra>
+    <button nz-button nzType="primary" (click)="loadModelDetails(modelDetails?.id)">
+      Try Again
+    </button>
+  </div>
+</nz-result>
+
+<!-- Model Details Content -->
+<ng-container *ngIf="modelDetails && !loading && !error">
+  <!-- Hero Section with Gradient Background -->
+  <div class="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <!-- Creator and Model Name -->
+      <div class="flex items-center space-x-4 mb-6">
+        <div class="relative group">
+          <img 
+            [src]="modelDetails.creator.profile_picture || '/assets/default-avatar.png'" 
+            class="w-12 h-12 rounded-full border-2 border-blue-400 transition-transform group-hover:scale-105"
+            [alt]="modelDetails.creator.username"
+          />
+          <div class="absolute inset-0 rounded-full bg-blue-400 opacity-0 group-hover:opacity-20 transition-opacity"></div>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <a [routerLink]="['/creators', modelDetails.creator.username]" 
+              class="text-gray-300 hover:text-blue-400 transition-colors">
+              {{ modelDetails.creator.username }}
+            </a>
+            <span class="text-gray-500">/</span>
+            <h1 class="text-2xl font-bold">{{ modelDetails.name }}</h1>
+          </div>
+          <div class="flex items-center mt-1 space-x-3">
+            <nz-tag *ngIf="modelDetails.is_verified" nzColor="success" class="rounded-full">
+              <i nz-icon nzType="check-circle"></i> Verified
+            </nz-tag>
+            <span class="text-sm text-gray-400">
+              Created {{ modelDetails.created_at | timeAgo }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center space-x-4 mb-8">
+        <button nz-button nzType="primary" nzSize="large" class="flex items-center" 
+          [nzLoading]="liking" (click)="onLikeModel()">
+          <i nz-icon [nzType]="modelDetails.liked ? 'heart' : 'heart-outline'"></i>
+          <span class="ml-2">{{ modelDetails.likes }} Likes</span>
+        </button>
+        <button nz-button nzType="default" nzSize="large" class="flex items-center" 
+          [nzLoading]="following" (click)="onFollowCreator()">
+          <i nz-icon [nzType]="modelDetails.creator.following ? 'user-delete' : 'user-add'"></i>
+          <span class="ml-2">{{ modelDetails.creator.following ? 'Following' : 'Follow' }}</span>
+        </button>
+        <nz-button-group>
+          <button nz-button nzType="default" nzSize="large" class="flex items-center">
+            <i nz-icon nzType="fork"></i>
+            <span class="ml-2">Fork</span>
+          </button>
+          <button nz-button nzType="default" nzSize="large" class="flex items-center">
+            <i nz-icon nzType="star"></i>
+            <span class="ml-2">Star</span>
+          </button>
+        </nz-button-group>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-gray-800 rounded-xl p-6 transform hover:scale-105 transition-transform">
+          <div class="flex items-center justify-between">
+            <div class="text-gray-400">Downloads</div>
+            <i nz-icon nzType="download" class="text-blue-400 text-xl"></i>
+          </div>
+          <div class="text-3xl font-bold mt-2">{{ modelDetails.total_downloads | number }}</div>
+          <div class="text-sm text-gray-500 mt-1">All time</div>
+        </div>
+        <div class="bg-gray-800 rounded-xl p-6 transform hover:scale-105 transition-transform">
+          <div class="flex items-center justify-between">
+            <div class="text-gray-400">Views</div>
+            <i nz-icon nzType="eye" class="text-green-400 text-xl"></i>
+          </div>
+          <div class="text-3xl font-bold mt-2">{{ modelDetails.views | number }}</div>
+          <div class="text-sm text-gray-500 mt-1">All time</div>
+        </div>
+        <div class="bg-gray-800 rounded-xl p-6 transform hover:scale-105 transition-transform">
+          <div class="flex items-center justify-between">
+            <div class="text-gray-400">Rating</div>
+            <i nz-icon nzType="star" class="text-yellow-400 text-xl"></i>
+          </div>
+          <div class="flex items-center mt-2">
+            <span class="text-3xl font-bold mr-2">{{ modelDetails.rating | number:'1.1-1' }}</span>
+            <nz-rate [ngModel]="modelDetails.rating" [nzDisabled]="true" class="text-yellow-400"></nz-rate>
+          </div>
+          <div class="text-sm text-gray-500 mt-1">{{ modelDetails.total_ratings }} ratings</div>
+        </div>
+        <div class="bg-gray-800 rounded-xl p-6 transform hover:scale-105 transition-transform">
+          <div class="flex items-center justify-between">
+            <div class="text-gray-400">Model Size</div>
+            <i nz-icon nzType="database" class="text-purple-400 text-xl"></i>
+          </div>
+          <div class="text-3xl font-bold mt-2">{{ modelDetails.model_size | fileSize }}</div>
+          <div class="text-sm text-gray-500 mt-1">Compressed</div>
+        </div>
+      </div>
+
+      <!-- Tags and Links -->
+      <div class="flex flex-wrap items-center gap-3">
+        <ng-container *ngFor="let tag of modelDetails.tags">
+          <nz-tag class="rounded-full px-4 py-1 text-sm cursor-pointer transform hover:scale-105 transition-transform">
+            {{ tag }}
+          </nz-tag>
+        </ng-container>
+        <nz-tag class="rounded-full px-4 py-1 text-sm bg-blue-500 border-blue-500">
+          {{ modelDetails.framework }}
+        </nz-tag>
+        <nz-tag class="rounded-full px-4 py-1 text-sm bg-green-500 border-green-500">
+          {{ modelDetails.model_type }}
+        </nz-tag>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Tabs Navigation -->
+    <nz-tabset class="custom-tabs" [(nzSelectedIndex)]="activeTabIndex">
+      <nz-tab nzTitle="Overview">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-6">
+          <!-- Left Column - Main Info -->
+          <div class="lg:col-span-2 space-y-8">
+            <!-- Description -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+              <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">About</h2>
+              <div class="prose dark:prose-invert max-w-none">
+                {{ modelDetails.description }}
+              </div>
+            </div>
+
+            <!-- Performance Metrics -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+              <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white flex items-center">
+                <i nz-icon nzType="line-chart" class="mr-2 text-blue-500"></i>
+                Performance Metrics
+              </h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div *ngFor="let metric of modelDetails.performance_metrics" 
+                  class="bg-gray-100 dark:bg-gray-700 rounded-lg p-4">
+                  <div class="flex items-center justify-between mb-2">
+                    <h3 class="font-medium text-gray-900 dark:text-white">
+                      {{ metric.metric_name | titlecase }}
+                    </h3>
+                    <nz-tag [nzColor]="'blue'">{{ metric.dataset_name }}</nz-tag>
+                  </div>
+                  <div class="text-3xl font-bold text-blue-600 dark:text-blue-400">
+                    {{ metric.metric_value | percent:'1.0-2' }}
+                  </div>
+                  <div class="text-sm text-gray-500 dark:text-gray-400 mt-2">
+                    Evaluated {{ metric.evaluation_date | timeAgo }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Training Details -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+              <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white flex items-center">
+                <i nz-icon nzType="experiment" class="mr-2 text-green-500"></i>
+                Training Details
+              </h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-4">
+                  <h3 class="font-medium text-gray-900 dark:text-white mb-2">Training Time</h3>
+                  <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+                    {{ modelDetails.training_time | duration }}
+                  </div>
+                </div>
+                <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-4">
+                  <h3 class="font-medium text-gray-900 dark:text-white mb-2">Training Data</h3>
+                  <div class="text-gray-600 dark:text-gray-300">
+                    {{ modelDetails.training_data }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column - Sidebar -->
+          <div class="space-y-6">
+            <!-- Quick Actions -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+              <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Quick Actions</h3>
+              <div class="space-y-3">
+                <button nz-button nzType="primary" nzBlock (click)="togglePlayground()">
+                  <i nz-icon nzType="play-circle"></i>
+                  Try in Playground
+                </button>
+                <button nz-button nzType="default" nzBlock>
+                  <i nz-icon nzType="download"></i>
+                  Download Model
+                </button>
+                <button nz-button nzType="default" nzBlock>
+                  <i nz-icon nzType="code"></i>
+                  View Code
+                </button>
+              </div>
+            </div>
+
+            <!-- Model Information -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+              <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Model Information</h3>
+              <dl class="space-y-3">
+                <div>
+                  <dt class="text-sm text-gray-500 dark:text-gray-400">Framework</dt>
+                  <dd class="text-gray-900 dark:text-white font-medium">{{ modelDetails.framework }}</dd>
+                </div>
+                <div>
+                  <dt class="text-sm text-gray-500 dark:text-gray-400">License</dt>
+                  <dd class="text-gray-900 dark:text-white font-medium">{{ modelDetails.license_type }}</dd>
+                </div>
+                <div>
+                  <dt class="text-sm text-gray-500 dark:text-gray-400">Latest Version</dt>
+                  <dd class="text-gray-900 dark:text-white font-medium">
+                    v{{ modelDetails.version }}
+                    <nz-tag *ngIf="modelDetails.is_latest_version" nzColor="success" class="ml-2">Latest</nz-tag>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="text-sm text-gray-500 dark:text-gray-400">Updated</dt>
+                  <dd class="text-gray-900 dark:text-white font-medium">{{ modelDetails.updated_at | timeAgo }}</dd>
+                </div>
+              </dl>
+            </div>
+
+            <!-- Resources -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+              <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Resources</h3>
+              <div class="space-y-3">
+                <a *ngIf="modelDetails.paper_url" 
+                  [href]="modelDetails.paper_url" 
+                  target="_blank"
+                  class="flex items-center text-blue-600 hover:text-blue-700">
+                  <i nz-icon nzType="file-pdf" class="mr-2"></i>
+                  Research Paper
+                </a>
+                <a *ngIf="modelDetails.arxiv_id" 
+                  [href]="'https://arxiv.org/abs/' + modelDetails.arxiv_id" 
+                  target="_blank"
+                  class="flex items-center text-blue-600 hover:text-blue-700">
+                  <i nz-icon nzType="file-text" class="mr-2"></i>
+                  arXiv Paper
+                </a>
+                <a *ngIf="modelDetails.repository_url" 
+                  [href]="modelDetails.repository_url" 
+                  target="_blank"
+                  class="flex items-center text-blue-600 hover:text-blue-700">
+                  <i nz-icon nzType="github" class="mr-2"></i>
+                  Source Code
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nz-tab>
+
+      <nz-tab nzTitle="Versions">
+        <div class="mt-6">
+          <nz-table #versionsTable [nzData]="modelDetails.versions" 
+            [nzPageSize]="5" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm">
+            <thead>
+              <tr>
+                <th>Version</th>
+                <th>Release Date</th>
+                <th>Downloads</th>
+                <th>Size</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let version of versionsTable.data">
+                <td>
+                  <div class="font-medium">v{{ version.version_number }}</div>
+                  <div class="text-sm text-gray-500">{{ version.checksum | slice:0:8 }}</div>
+                </td>
+                <td>{{ version.release_date | timeAgo }}</td>
+                <td>{{ version.download_count | number }}</td>
+                <td>{{ version.file_size | fileSize }}</td>
+                <td>
+                  <nz-tag [nzColor]="version.is_active ? 'success' : 'default'">
+                    {{ version.is_active ? 'Active' : 'Inactive' }}
+                  </nz-tag>
+                </td>
+                <td>
+                  <a nz-button nzType="link" [href]="version.model_file" target="_blank">
+                    <i nz-icon nzType="download"></i>
+                  </a>
+                </td>
+              </tr>
+            </tbody>
+          </nz-table>
+        </div>
+      </nz-tab>
+
+      <nz-tab nzTitle="Discussions">
+        <div class="mt-6">
+          <!-- Discussions content here -->
+        </div>
+      </nz-tab>
+    </nz-tabset>
+  </div>
+</ng-container>
+
+<!-- Playground Modal -->
+<nz-modal
+  [(nzVisible)]="playgroundVisible"
+  [nzTitle]="'Try ' + modelDetails?.name"
+  [nzWidth]="800"
+  (nzOnCancel)="togglePlayground()"
+  [nzFooter]="null"
+>
+  <div *nzModalContent class="space-y-4">
+    <nz-alert
+      *ngIf="playgroundConfig.error"
+      nzType="error"
+      [nzMessage]="playgroundConfig.error"
+      class="mb-4"
+    ></nz-alert>
+
+    <div class="space-y-2">
+      <label class="block text-sm font-medium text-gray-700">Input</label>
+      <textarea
+        nz-input
+        [(ngModel)]="playgroundConfig.input"
+        [nzAutosize]="{ minRows: 3, maxRows: 6 }"
+        placeholder="Enter your input here..."
+      ></textarea>
+    </div>
+
+    <div class="flex justify-end">
+      <button
+        nz-button
+        nzType="primary"
+        [nzLoading]="playgroundConfig.loading"
+        (click)="runPlayground()"
+      >
+        Run Model
+      </button>
+    </div>
+
+    <div *ngIf="playgroundConfig.result" class="space-y-2">
+      <label class="block text-sm font-medium text-gray-700">Output</label>
+      <div class="bg-gray-50 rounded-lg p-4">
+        <pre class="whitespace-pre-wrap">{{ playgroundConfig.result | json }}</pre>
+      </div>
+    </div>
+  </div>
+</nz-modal>

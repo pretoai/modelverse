@@ -1,0 +1,75 @@
+<div class="my-6">
+  <h2 class="text-xl font-semibold mb-6">Profile Settings</h2>
+
+  <form [formGroup]="settingsForm" (ngSubmit)="onSubmit()" class="max-w-lg">
+    <div class="mb-4">
+      <label class="block text-sm font-medium text-gray-700 mb-2">
+        Username
+      </label>
+      <input
+        nz-input
+        formControlName="username"
+        placeholder="Username"
+      />
+      <div *ngIf="settingsForm.get('username')?.errors?.['required'] && settingsForm.get('username')?.touched" 
+           class="text-red-500 text-sm mt-1">
+        Username is required
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <label class="block text-sm font-medium text-gray-700 mb-2">
+        Email
+      </label>
+      <input
+        nz-input
+        formControlName="email"
+        type="email"
+        placeholder="Email"
+      />
+      <div *ngIf="settingsForm.get('email')?.errors?.['required'] && settingsForm.get('email')?.touched" 
+           class="text-red-500 text-sm mt-1">
+        Email is required
+      </div>
+      <div *ngIf="settingsForm.get('email')?.errors?.['email'] && settingsForm.get('email')?.touched" 
+           class="text-red-500 text-sm mt-1">
+        Please enter a valid email
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <label class="block text-sm font-medium text-gray-700 mb-2">
+        Bio
+      </label>
+      <textarea
+        nz-input
+        formControlName="bio"
+        [nzAutosize]="{ minRows: 3, maxRows: 6 }"
+        placeholder="Tell us about yourself..."
+      ></textarea>
+    </div>
+
+    <div class="mb-4">
+      <label class="block text-sm font-medium text-gray-700 mb-2">
+        Company Name
+      </label>
+      <input
+        nz-input
+        formControlName="enterprise_company"
+        placeholder="Company Name"
+      />
+    </div>
+
+    <div class="flex justify-end">
+      <button
+        nz-button
+        nzType="primary"
+        [disabled]="!settingsForm.valid"
+        [nzLoading]="isLoading"
+        type="submit"
+      >
+        Save Changes
+      </button>
+    </div>
+  </form>
+</div>

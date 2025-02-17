@@ -1,0 +1,90 @@
+<!-- Grid View -->
+<div *ngIf="viewMode === 'grid'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+  <div *ngFor="let model of models" class="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow">
+    <div class="p-4">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-lg font-medium text-gray-900">{{ model.name }}</h3>
+        <nz-tag [nzColor]="'blue'">{{ model.framework }}</nz-tag>
+      </div>
+      <p class="text-gray-600 text-sm mb-4 line-clamp-2">{{ model.description }}</p>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <nz-rate [ngModel]="model.rating" [nzDisabled]="true"></nz-rate>
+          <span class="text-sm text-gray-500">({{ model.total_ratings }})</span>
+        </div>
+        <div class="flex items-center space-x-2">
+          <span class="text-sm text-gray-500">
+            <i nz-icon nzType="download"></i> {{ model.downloads }}
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="border-t px-4 py-3 bg-gray-50 rounded-b-lg">
+      <div class="flex justify-between items-center">
+        <a [routerLink]="['/models', model.id]" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+          View Details
+        </a>
+        <button nz-button nzType="primary" nzSize="small">
+          <i nz-icon nzType="download"></i>
+          Download
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- List View -->
+<div *ngIf="viewMode === 'list'" class="bg-white rounded-lg shadow-sm">
+  <nz-table
+    #modelTable
+    [nzData]="models"
+    [nzLoading]="loading"
+    [nzTotal]="total"
+    [nzPageSize]="pageSize"
+    [nzPageIndex]="pageIndex"
+    (nzPageIndexChange)="onPageChange($event)"
+    (nzPageSizeChange)="onPageSizeChange($event)"
+    [nzShowSizeChanger]="true"
+  >
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Framework</th>
+        <th>Rating</th>
+        <th>Downloads</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let model of modelTable.data">
+        <td>
+          <a [routerLink]="['/models', model.id]" class="text-blue-600 hover:text-blue-800">
+            {{ model.name }}
+          </a>
+          <div class="text-sm text-gray-500 line-clamp-1">{{ model.description }}</div>
+        </td>
+        <td>
+          <nz-tag [nzColor]="'blue'">{{ model.framework }}</nz-tag>
+        </td>
+        <td>
+          <div class="flex items-center space-x-2">
+            <nz-rate [ngModel]="model.rating" [nzDisabled]="true"></nz-rate>
+            <span class="text-sm text-gray-500">({{ model.total_ratings }})</span>
+          </div>
+        </td>
+        <td>{{ model.downloads }}</td>
+        <td>
+          <button nz-button nzType="primary" nzSize="small">
+            <i nz-icon nzType="download"></i>
+            Download
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>
+
+<!-- Loading Skeleton -->
+<div *ngIf="loading" class="space-y-4">
+  <nz-skeleton [nzActive]="true" [nzParagraph]="{ rows: 4 }" *ngFor="let i of [1,2,3]"></nz-skeleton>
+</div>

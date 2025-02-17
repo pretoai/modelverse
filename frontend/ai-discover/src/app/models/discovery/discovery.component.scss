@@ -1,0 +1,38 @@
+:host ::ng-deep {
+  .custom-tree {
+    .ant-tree-node-content-wrapper {
+      padding: 4px 0;
+    }
+    .ant-tree-checkbox {
+      margin-right: 8px;
+    }
+  }
+
+  .ant-select {
+    width: 100%;
+  }
+
+  .ant-slider {
+    margin: 10px 0;
+  }
+
+  nz-tag {
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+
+  .ant-btn-group {
+    display: flex;
+    
+    .ant-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+}
