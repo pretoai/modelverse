@@ -33,6 +33,8 @@ export interface SocialAuthResponse {
 
 // User Interfaces
 export interface UserProfile {
+  profile_picture: string | undefined;
+  updated_at: Date;
   id: number;
   email: string;
   username: string;
@@ -42,7 +44,7 @@ export interface UserProfile {
   google_id?: string | null;
   github_id?: string | null;
   is_email_verified: boolean;
-  created_at: string;
+  created_at: Date;
 }
 
 export interface UserAchievement {

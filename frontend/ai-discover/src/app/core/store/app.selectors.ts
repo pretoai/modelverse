@@ -8,7 +8,7 @@ function mapUserProfile(authState: AuthState): UserProfile | null {
   if (!authState.user) return null;
 
   return {
-    id: authState.user.id,
+    id: String(authState.user.id),
     username: authState.user.username,
     email: authState.user.email,
     first_name: authState.user.first_name,

@@ -60,7 +60,6 @@ import {
         <div nz-col [nzSpan]="6">
           <nz-card>
             <nz-statistic
-              [nzValue]="(metrics?.approval_rate || 0) | number:'1.0-1'"
               [nzTitle]="'Approval Rate'"
               [nzSuffix]="'%'"
             ></nz-statistic>

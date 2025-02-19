@@ -35,3 +35,4 @@ daphne==4.1.0
 # Monitoring
 django-prometheus==2.3.1
 prometheus-client==0.20.0
+django_filter==25.1

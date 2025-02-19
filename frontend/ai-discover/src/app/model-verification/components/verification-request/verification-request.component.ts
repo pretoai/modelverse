@@ -17,6 +17,7 @@ import {
   TestResult,
   VerificationCriteria
 } from '@/app/core/interfaces/verification.interface';
+import { environment } from '@/environments/environment';
 
 @Component({
   selector: 'app-verification-request',

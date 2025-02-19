@@ -11,7 +11,7 @@ import {
   VerificationStats,
   ReviewerMetrics
 } from '../interfaces/verification.interface';
-import { PaginatedResponse } from '../interfaces/common.interface';
+import { PaginatedResponse } from '../interfaces/api.interface';
 
 @Injectable({
   providedIn: 'root'
